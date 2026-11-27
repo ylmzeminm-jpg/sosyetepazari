@@ -1,0 +1,468 @@
+{
+ "brand": "Sosyete Pazarı",
+ "ig": "sosyetepazari38",
+ "hTitle": "En kaliteli, en uygun fiyat",
+ "hText": "Bay-bayan giyimde haftanın fırsatları. Stoklarla sınırlı.",
+ "ann": "Seçili ürünlerde özel fiyatlar!|2500 TL üzeri kargo bedava!|3 adet gömlek 1000 TL!|Haftanın fırsatlarını kaçırmayın!",
+ "addr": "",
+ "hours": "",
+ "wa": "905012711638",
+ "camps": [
+  {
+   "id": "c1",
+   "n": "Termal Tayt",
+   "t": "100₺",
+   "d": "Kışlık termal tayt 100 TL",
+   "s": "",
+   "e": ""
+  },
+  {
+   "id": "c2",
+   "n": "Triko Kazak",
+   "t": "150₺",
+   "d": "Triko kazak 150 TL",
+   "s": "",
+   "e": ""
+  },
+  {
+   "id": "c3",
+   "n": "3 Gömlek",
+   "t": "1000₺",
+   "d": "3 adet gömlek 1000 TL",
+   "s": "",
+   "e": ""
+  },
+  {
+   "id": "c1795242450046",
+   "n": "Yeni kampanya",
+   "t": "Yeni",
+   "d": "",
+   "s": "",
+   "e": ""
+  },
+  {
+   "id": "c1795242453598",
+   "n": "Yeni kampanya",
+   "t": "Yeni",
+   "d": "",
+   "s": "",
+   "e": ""
+  },
+  {
+   "id": "c1795242454150",
+   "n": "7000",
+   "t": "Yeni",
+   "d": "",
+   "s": "",
+   "e": ""
+  }
+ ],
+ "prods": [
+  {
+   "id": "pkemerli",
+   "n": "Kemerli Fermuarlı Ceket",
+   "c": "Dış Giyim",
+   "c2": "Kadın Giyim",
+   "p": 0,
+   "ask": true,
+   "o": 0,
+   "k": "",
+   "e": "🧥",
+   "g": [
+    "#d6d3d1",
+    "#57534e"
+   ],
+   "d": "Deri görünümlü, kemer detaylı, bol kesim fermuarlı ceket.",
+   "img": "",
+   "sizes": "",
+   "vr": [
+    {
+     "n": "Siyah",
+     "imgs": [
+      "images/kemerli-ceket-1.jpg",
+      "images/kemerli-ceket-2.jpg",
+      "images/kemerli-ceket-3.jpg"
+     ],
+     "sz": ""
+    }
+   ],
+   "wk": true,
+   "slug": "kemerli-fermuarli-ceket"
+  },
+  {
+   "id": "pbloklu",
+   "n": "Bloklu Triko Kazak",
+   "c": "Triko ve Kazak",
+   "c2": "",
+   "p": 0,
+   "ask": true,
+   "o": 0,
+   "k": "",
+   "e": "🧶",
+   "g": [
+    "#c7d2fe",
+    "#1e3a8a"
+   ],
+   "d": "Önü renk bloklu desenli, bisiklet yaka triko kazak. Lacivert, ekru ve siyah renk seçenekleri.",
+   "img": "images/bloklu-triko-1.jpg",
+   "sizes": "",
+   "vr": [
+    {
+     "n": "Lacivert",
+     "imgs": [],
+     "sz": ""
+    },
+    {
+     "n": "Ekru",
+     "imgs": [],
+     "sz": ""
+    },
+    {
+     "n": "Siyah",
+     "imgs": [],
+     "sz": ""
+    }
+   ],
+   "wk": true,
+   "slug": "bloklu-triko-kazak"
+  },
+  {
+   "id": "pkaban",
+   "n": "Düğmeli Uzun Kaban",
+   "c": "Dış Giyim",
+   "c2": "Kadın Giyim",
+   "p": 0,
+   "ask": true,
+   "o": 0,
+   "k": "",
+   "e": "🧥",
+   "g": [
+    "#e7d9c4",
+    "#a8896a"
+   ],
+   "d": "Dik yaka, altın düğme ve kol ucu rib detaylı uzun kaban. 6 renk seçeneği.",
+   "img": "images/uzun-kaban-1.jpg",
+   "sizes": "",
+   "vr": [
+    {
+     "n": "Krem",
+     "imgs": [],
+     "sz": ""
+    },
+    {
+     "n": "Gri",
+     "imgs": [],
+     "sz": ""
+    },
+    {
+     "n": "Taba",
+     "imgs": [],
+     "sz": ""
+    },
+    {
+     "n": "Siyah",
+     "imgs": [],
+     "sz": ""
+    },
+    {
+     "n": "Bej",
+     "imgs": [],
+     "sz": ""
+    },
+    {
+     "n": "Lacivert",
+     "imgs": [],
+     "sz": ""
+    }
+   ],
+   "wk": true,
+   "slug": "dugmeli-uzun-kaban"
+  },
+  {
+   "id": "phirka",
+   "n": "Fermuarlı Triko Hırka",
+   "c": "Triko ve Kazak",
+   "c2": "Erkek Giyim",
+   "p": 0,
+   "ask": true,
+   "o": 0,
+   "k": "",
+   "e": "🧶",
+   "g": [
+    "#e5e7eb",
+    "#6b7280"
+   ],
+   "d": "Dik yaka, fermuarlı, rib örgü triko hırka. Ekru ve siyah renk seçenekleri.",
+   "img": "",
+   "sizes": "",
+   "vr": [
+    {
+     "n": "Ekru",
+     "imgs": [
+      "images/firtka-ekru-1.jpg"
+     ],
+     "sz": ""
+    },
+    {
+     "n": "Siyah",
+     "imgs": [
+      "images/firtka-siyah-1.jpg"
+     ],
+     "sz": ""
+    }
+   ],
+   "wk": true,
+   "slug": "fermuarli-triko-hirka"
+  },
+  {
+   "id": "ppolar",
+   "n": "3 İplik İçi Polarlı Ceket",
+   "c": "Dış Giyim",
+   "c2": "Erkek Giyim",
+   "p": 0,
+   "ask": true,
+   "o": 0,
+   "k": "",
+   "e": "🧥",
+   "g": [
+    "#e5e7eb",
+    "#9ca3af"
+   ],
+   "d": "3 iplik, içi polarlı, fermuarlı ceket. Beyaz ve siyah renk seçenekleri.",
+   "img": "",
+   "sizes": "",
+   "vr": [
+    {
+     "n": "Beyaz",
+     "imgs": [
+      "images/polar-ceket-beyaz-1.jpg"
+     ],
+     "sz": ""
+    },
+    {
+     "n": "Siyah",
+     "imgs": [
+      "images/polar-ceket-siyah-1.jpg"
+     ],
+     "sz": ""
+    }
+   ],
+   "wk": true,
+   "slug": "3-iplik-ici-polarli-ceket"
+  },
+  {
+   "id": "pbaklava",
+   "n": "Baklava Desenli Kazak",
+   "c": "Kadın Giyim",
+   "c2": "Triko ve Kazak",
+   "p": 150,
+   "o": 0,
+   "k": "",
+   "e": "🧶",
+   "g": [
+    "#e7d9c4",
+    "#a8896a"
+   ],
+   "d": "Baklava (argyle) desenli kazak. 5 renk seçeneği.",
+   "img": "",
+   "sizes": "",
+   "vr": [
+    {
+     "n": "Bej-Kahve",
+     "imgs": [
+      "images/baklava-bej-kahve.jpg"
+     ],
+     "sz": ""
+    },
+    {
+     "n": "Siyah-Gri",
+     "imgs": [
+      "images/baklava-siyah-gri.jpg"
+     ],
+     "sz": ""
+    },
+    {
+     "n": "Kahve-Krem",
+     "imgs": [
+      "images/baklava-kahve-krem.jpg"
+     ],
+     "sz": ""
+    },
+    {
+     "n": "Lacivert-Bej",
+     "imgs": [
+      "images/baklava-lacivert-bej.jpg"
+     ],
+     "sz": ""
+    },
+    {
+     "n": "Bordo-Gri",
+     "imgs": [
+      "images/baklava-bordo-gri.jpg"
+     ],
+     "sz": ""
+    }
+   ],
+   "wk": true,
+   "slug": "baklava-desenli-kazak"
+  },
+  {
+   "id": "p1",
+   "n": "Termal Tayt",
+   "c": "Pantolon ve Şort",
+   "p": 100,
+   "o": 0,
+   "k": "c1",
+   "e": "👖",
+   "g": [
+    "#fde68a",
+    "#f59e0b"
+   ],
+   "d": "Kışlık termal tayt, içi sıcak tutar.",
+   "img": "",
+   "sizes": "",
+   "colors": "",
+   "bs": true,
+   "slug": "termal-tayt"
+  },
+  {
+   "id": "p2",
+   "n": "Triko Kazak",
+   "c": "Triko ve Kazak",
+   "p": 150,
+   "o": 0,
+   "k": "c2",
+   "e": "🧶",
+   "g": [
+    "#fecaca",
+    "#f87171"
+   ],
+   "d": "Yumuşak dokulu bol kesim kazak.",
+   "img": "",
+   "sizes": "",
+   "colors": "",
+   "bs": true,
+   "slug": "triko-kazak"
+  },
+  {
+   "id": "p3",
+   "n": "Gömlek (3 adet)",
+   "c": "Erkek Giyim",
+   "p": 1000,
+   "o": 0,
+   "k": "c3",
+   "e": "👔",
+   "g": [
+    "#d6d3d1",
+    "#57534e"
+   ],
+   "d": "3 adet gömlek 1000 ₺ kampanyası.",
+   "img": "",
+   "sizes": "",
+   "colors": "",
+   "bs": true,
+   "slug": "gomlek-3-adet"
+  },
+  {
+   "id": "p4",
+   "n": "Slim Chino Pantolon",
+   "c": "Pantolon ve Şort",
+   "p": 950,
+   "o": 0,
+   "k": "",
+   "e": "👖",
+   "g": [
+    "#bfdbfe",
+    "#3b82f6"
+   ],
+   "d": "Esnek kumaş, günlük kullanım.",
+   "img": "",
+   "sizes": "",
+   "colors": "",
+   "slug": "slim-chino-pantolon"
+  },
+  {
+   "id": "p5",
+   "n": "Şal & Eşarp",
+   "c": "Aksesuar",
+   "p": 150,
+   "o": 0,
+   "k": "",
+   "e": "🧣",
+   "g": [
+    "#ddd6fe",
+    "#8b5cf6"
+   ],
+   "d": "Birçok renk ve desen seçeneği.",
+   "img": "",
+   "sizes": "",
+   "colors": "",
+   "slug": "sal-esarp"
+  },
+  {
+   "id": "p6",
+   "n": "Çorap",
+   "c": "Aksesuar",
+   "p": 50,
+   "o": 0,
+   "k": "",
+   "e": "🧦",
+   "g": [
+    "#bbf7d0",
+    "#22c55e"
+   ],
+   "d": "Günlük kullanım, çeşitli renkler.",
+   "img": "",
+   "sizes": "",
+   "colors": "",
+   "slug": "corap"
+  },
+  {
+   "id": "p7",
+   "n": "Kürk Yakalı Yelek",
+   "c": "Dış Giyim",
+   "p": 750,
+   "o": 0,
+   "k": "",
+   "e": "🧥",
+   "g": [
+    "#fbcfe8",
+    "#ec4899"
+   ],
+   "d": "Krem renk, kürk yaka detaylı.",
+   "img": "",
+   "sizes": "",
+   "colors": "",
+   "slug": "kurk-yakali-yelek"
+  },
+  {
+   "id": "p8",
+   "n": "Sweatshirt",
+   "c": "Erkek Giyim",
+   "p": 690,
+   "o": 0,
+   "k": "",
+   "e": "👕",
+   "g": [
+    "#fed7aa",
+    "#fb923c"
+   ],
+   "d": "İçi şardonlu, kapüşonlu.",
+   "img": "",
+   "sizes": "",
+   "colors": "",
+   "slug": "sweatshirt"
+  }
+ ],
+ "ga4": "",
+ "freeShip": 2500,
+ "annSec": 4,
+ "chart": "",
+ "orderUrl": "",
+ "insta": [],
+ "pages": {
+  "iade": "İade ve değişim koşulları ürüne ve satın alma şekline göre değişebilir.\nDeğişim veya iade talebiniz için ürünü aldıktan sonra en kısa sürede WhatsApp ya da Instagram üzerinden bize yazın, size yol gösterelim.",
+  "gizlilik": "Sepetiniz, favorileriniz ve istek listeniz yalnızca kendi cihazınızda saklanır.\nSipariş formunu kullanırsanız adınız ve telefon numaranız yalnızca siparişinizi yanıtlamak için mağazaya iletilir; üçüncü kişilerle paylaşılmaz.\nWhatsApp veya Instagram üzerinden yazdığınızda paylaştığınız bilgiler ilgili platformların kurallarına tabidir.\nSite, ziyaret istatistikleri için Google Analytics kullanabilir.",
+  "kosul": "Bu sitedeki bilgiler bilgilendirme amaçlıdır. Fiyat ve stok durumu mağaza tarafından mesajla teyit edilir.\nSiparişler talep olarak iletilir; ödeme ve teslimat koşulları mağaza ile görüşülerek netleştirilir."
+ }
+}
