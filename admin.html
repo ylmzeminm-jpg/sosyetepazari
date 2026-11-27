@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Yönetim</title>
+<style>
+:root{--bg:#fffdf9;--card:#fff;--tx:#1d1a17;--mu:#7a7168;--ac:#a16207;--ln:#e8e1d8;--bad:#b91c1c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px}h2{font-family:Georgia,serif;margin:8px 0}
+.box{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-top:12px}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 3px}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--ln);border-radius:10px;font:inherit;background:#fff;color:var(--tx)}
+.btn{border:0;border-radius:999px;padding:10px 18px;font:600 14px system-ui;cursor:pointer;background:var(--ac);color:#fff}
+.chip{border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:999px;padding:6px 14px;font-size:14px;cursor:pointer;margin:0 6px 6px 0}.chip.on{background:var(--tx);color:var(--bg)}
+.top{position:sticky;top:0;background:var(--bg);padding:8px 0;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:2}
+.row{display:flex;gap:12px;align-items:center}.th{width:52px;height:52px;border-radius:10px;flex:none;display:grid;place-items:center;font-size:26px;background-size:cover;background-position:center}
+.note{color:var(--mu);font-size:13px}
+</style></head><body><main id="app"></main>
+<script>
+var CFG={};try{CFG=JSON.parse(localStorage.getItem("sp_cfg")||"{}")}catch(e){}
+var ST,SHA,tab="urun",sel=null,PREV={},dirty=false;
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function api(path,method,body){var put=method==="PUT";if(put&&path!=="data/site.json"&&body)body=Object.assign({},body,{message:"[skip ci] "+(body.message||"")});
+ return fetch("https://api.github.com/repos/"+CFG.repo+"/contents/"+path+(put?"":"?ref="+(CFG.branch||"main")+"&t="+Date.now()),{method:method||"GET",headers:{Authorization:"Bearer "+CFG.token,Accept:"application/vnd.github+json","Content-Type":"application/json"},body:put?JSON.stringify(Object.assign({branch:CFG.branch||"main"},body)):undefined})
+ .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
+function login(){var r=$("repo").value.trim(),t=$("tok").value.trim();if(!r||!t)return;CFG={repo:r,token:t,branch:"main"};localStorage.setItem("sp_cfg",JSON.stringify(CFG));load()}
+function logout(){localStorage.removeItem("sp_cfg");CFG={};start()}
+function start(){if(CFG.token){load();return}
+ $("app").innerHTML='<h2>Yönetim girişi</h2><div class="box"><label>GitHub deposu (kullanici/depo-adi)</label><input id="repo" placeholder="ornek/sosyetepazari" value="'+esc(CFG.repo||"")+'"><label>GitHub erişim anahtarı (token)</label><input id="tok" type="password"><p class="note">Anahtar sadece bu cihazın tarayıcısında saklanır. Kurulum için README.md dosyasına bak.</p><button class="btn" onclick="login()">Giriş</button></div>'}
+function load(){$("app").innerHTML='<p>Yükleniyor…</p>';
+ api("data/site.json").then(function(j){SHA=j.sha;ST=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,"")))));render()})
+ .catch(function(e){alert("Giriş/okuma başarısız ("+e.message+"). Depo adını ve anahtarı kontrol et.");logout()})}
+function mark(){dirty=true;$("ds").textContent="Kaydedilmemiş değişiklik"}
+function set(p,v,n){var a=p.split("."),o=ST;for(var i=0;i<a.length-1;i++)o=o[a[i]];o[a[a.length-1]]=n?+v:v;mark()}
+function u8(s){return btoa(unescape(encodeURIComponent(s)))}
+function d8(b){return decodeURIComponent(escape(atob(b.replace(/\n/g,""))))}
+function hsh(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return String(h)}
+function ea(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
+function ogPage(p,slug){var u=LB+"u/"+slug+"/",go="../../?urun="+slug,img=pimg(p),t=p.n+(p.p>0?" – "+p.p+" ₺":"")+" | Sosyete Pazarı",d=p.d||"Sosyete Pazarı – kaliteli giyim, uygun fiyat";
+ return '<!DOCTYPE html>\n<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+ea(t)+'</title>\n<meta property="og:type" content="product"><meta property="og:site_name" content="Sosyete Pazarı"><meta property="og:title" content="'+ea(t)+'"><meta property="og:description" content="'+ea(d)+'"><meta property="og:url" content="'+ea(u)+'">'+(img?'<meta property="og:image" content="'+ea(LB+img)+'"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="'+ea(LB+img)+'">':'')+'\n<link rel="canonical" href="'+ea(u)+'"><scr'+'ipt>location.replace("'+go+'")</scr'+'ipt></head><body><p><a href="'+go+'">'+ea(p.n)+' – ürüne git</a></p></body></html>'}
+async function syncOg(prog,force){var man={},ms=null,seen={},list=[];
+ try{var m=await api("u/manifest.json");ms=m.sha;man=JSON.parse(d8(m.content))}catch(e){}
+ if(force)man={};
+ ST.prods.forEach(function(p){if(!(p.p>0||p.ask))return;var s=p.slug||slg(p.n)||p.id;if(seen[s])s=s+"-"+p.id;seen[s]=1;p.slug=s;list.push(p)});
+ var todo=list.filter(function(p){return man[p.slug]!==hsh(ogPage(p,p.slug))}),n=0;
+ for(var k=0;k<todo.length;k++){var p=todo[k],path="u/"+p.slug+"/index.html",html=ogPage(p,p.slug),sha;if(prog)prog(k+1,todo.length);
+  try{sha=(await api(path)).sha}catch(e){sha=undefined}
+  var body={message:"Ürün link sayfası: "+p.slug,content:u8(html)};if(sha)body.sha=sha;await api(path,"PUT",body);man[p.slug]=hsh(html);n++}
+ if(n||force){var b={message:"Link sayfaları listesi",content:u8(JSON.stringify(man))};if(ms)b.sha=ms;await api("u/manifest.json","PUT",b)}
+ return n}
+async function save(force){var b=$("sv"),note="";b.textContent="Kaydediliyor…";
+ try{var n=await syncOg(function(i,t){b.textContent="Link sayfaları "+i+"/"+t+"…"},force===true);note=n?" · "+n+" ürün linki güncellendi":""}catch(e){note=" · UYARI: ürün link sayfaları oluşturulamadı ("+(e.message||"hata")+")"}
+ try{var r=await api("data/site.json","PUT",{message:"Panel: güncelleme",content:u8(JSON.stringify(ST,null,1)),sha:SHA});SHA=r.content.sha;dirty=false;b.textContent="Kaydet";$("ds").textContent="Kaydedildi ✓ Site 1-2 dk içinde güncellenir"+note}
+ catch(e){b.textContent="Kaydet";alert("Kaydedilemedi ("+e.message+")")}}
+function F(l,p,v,t){return '<label>'+l+'</label><input type="'+(t||"text")+'" value="'+esc(v)+'" oninput="set(\''+p+'\',this.value,'+(t==="number"?1:0)+')">'}
+function pimg(p){var v=(p.vr||[])[0];return p.img||(v&&v.imgs&&v.imgs[0])||""}
+function bg(p){var m=pimg(p);return m?"background-image:url('"+(PREV[m]||""+m)+"')":"background:linear-gradient(135deg,"+p.g[0]+","+p.g[1]+")"}
+function upl(i,inp){var f=inp.files[0];if(!f)return;var p=ST.prods[i];
+ createImageBitmap(f).then(function(im){var s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+  var d=c.toDataURL("image/jpeg",.85),path="images/"+p.id+"-"+Date.now()+".jpg";
+  return api(path,"PUT",{message:"Fotoğraf",content:d.split(",")[1]}).then(function(){PREV[path]=d;p.img=path;mark();render()})})
+ .catch(function(e){alert("Fotoğraf yüklenemedi ("+(e.message||"hata")+")")})}
+var SZP=[["S–XXL","S,M,L,XL,XXL"],["XS–XL","XS,S,M,L,XL"],["Pantolon 28–38","28,29,30,31,32,33,34,36,38"],["Ayakkabı 36–45","36,37,38,39,40,41,42,43,44,45"],["Tek ebat","Standart"]];
+function setSz(i,v){ST.prods[i].sizes=v;mark();render()}
+function addV(i){var p=ST.prods[i];(p.vr=p.vr||[]).push({n:"Yeni renk",imgs:[],sz:p.sizes||""});mark();render()}
+function delV(i,j){if(confirm("Bu renk silinsin mi?")){ST.prods[i].vr.splice(j,1);mark();render()}}
+function applySz(i){var p=ST.prods[i];(p.vr||[]).forEach(function(v){v.sz=p.sizes||""});mark();render()}
+function rmImg(i,j,k){ST.prods[i].vr[j].imgs.splice(k,1);mark();render()}
+function dup(i){var c=JSON.parse(JSON.stringify(ST.prods[i]));c.id="p"+Date.now();c.n+=" (kopya)";delete c.slug;ST.prods.splice(i+1,0,c);sel=i+1;mark();render()}
+function shrinkTo(f){return createImageBitmap(f).then(function(im){var s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.85)})}
+function uplv(i,j,inp){var fs=[].slice.call(inp.files),v=ST.prods[i].vr[j],k=0,sv=$("sv");if(!fs.length)return;sv.textContent="Fotoğraf yükleniyor…";
+ (function next(){if(k>=fs.length){sv.textContent="Kaydet";mark();render();return}
+  var f=fs[k++];shrinkTo(f).then(function(d){var path="images/"+ST.prods[i].id+"-"+Date.now()+"-"+k+".jpg";return api(path,"PUT",{message:"Fotoğraf",content:d.split(",")[1]}).then(function(){PREV[path]=d;v.imgs.push(path);next()})}).catch(function(e){alert("Fotoğraf yüklenemedi ("+(e.message||"hata")+")");sv.textContent="Kaydet";render()})})()}
+var LB=location.origin+location.pathname.replace(/admin\.html$/,"");
+function slg(n){n=String(n||"").replace(/İ/g,"i").replace(/I/g,"ı").toLowerCase();"çğıöşü".split("").forEach(function(c,k){n=n.split(c).join("cgiosu"[k])});return n.replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
+function cpLink(i){var p=ST.prods[i];if(!p.slug){p.slug=slg(p.n)||p.id;mark()}var u=LB+"u/"+p.slug+"/",e=$("plink");e.value=u;
+ try{navigator.clipboard.writeText(u).then(function(){alert("Link kopyalandı"+(dirty?" (Kaydet'e basmayı unutma)":""))},function(){e.select()})}catch(x){e.select()}}
+function form(i){var p=ST.prods[i],P="prods."+i+".";
+ var co='<option value="">Kampanya yok</option>'+ST.camps.map(function(c){return '<option value="'+c.id+'"'+(p.k===c.id?" selected":"")+'>'+esc(c.n)+'</option>'}).join("");
+ var ca=["Kadın Giyim","Erkek Giyim","Çocuk Giyim","Tişört","Triko ve Kazak","Pantolon ve Şort","Dış Giyim","Ayakkabı","Aksesuar"].map(function(c){return '<option'+(p.c===c?" selected":"")+'>'+c+'</option>'}).join("");
+ var vh=(p.vr||[]).map(function(v,j){var Q=P+"vr."+j+".";
+  return '<div class="box" style="background:#faf6ef">'+F("Renk adı",Q+"n",v.n)
+  +'<label>Bu renkte stok: beden ve adet (örn: S:3,M:5,L,XL:0). Adet yazmazsan "var" sayılır; 0 olan veya listede olmayan beden TÜKENDİ görünür. Hiçbiri yoksa 0 yaz. Boş bırakırsan "bilinmiyor" (hepsi var sayılır).</label><input value="'+esc(v.sz)+'" oninput="set(\''+Q+'sz\',this.value)">'
+  +'<label>Stok adedi (bedeni olmayan ürünlerde; boş = bilinmiyor, 0 = tükendi, 1-3 = "Son N adet")</label><input type="number" value="'+(v.q==null?"":v.q)+'" oninput="set(\''+Q+'q\',this.value===\'\'?undefined:+this.value,0)">'
+  +'<div class="row" style="flex-wrap:wrap;margin:10px 0">'+(v.imgs||[]).map(function(m,k){return '<div style="position:relative"><div class="th" style="width:64px;height:64px;background-image:url(\''+(PREV[m]||""+m)+'\')"></div><button class="chip" style="position:absolute;top:-8px;right:-8px;padding:0 7px" onclick="rmImg('+i+','+j+','+k+')">✕</button></div>'}).join("")+'</div>'
+  +'<label>Bu renk için fotoğraflar (birden fazla seçebilirsin)</label><input type="file" accept="image/*" multiple onchange="uplv('+i+','+j+',this)">'
+  +'<p><button class="chip" style="color:var(--bad)" onclick="delV('+i+','+j+')">Rengi sil</button></p></div>'}).join("");
+ var ca2=["Kadın Giyim","Erkek Giyim","Çocuk Giyim","Tişört","Triko ve Kazak","Pantolon ve Şort","Dış Giyim","Ayakkabı","Aksesuar"].map(function(c){return '<option'+(p.c2===c?" selected":"")+'>'+c+'</option>'}).join("");
+ return '<div class="box">'+F("Ürün adı",P+"n",p.n)+'<label>Ürün linki (Kaydet’ten sonra çalışır; WhatsApp/Instagram’da ürün fotoğrafıyla önizlenir)</label><div style="display:flex;gap:6px"><input readonly id="plink" value="'+esc(LB+"u/"+(p.slug||slg(p.n))+"/")+'" onclick="this.select()"><button class="chip" style="flex:none" onclick="cpLink('+i+')">Kopyala</button></div>'+'<label>Kategori</label><select onchange="set(\''+P+'c\',this.value)">'+ca+'</select>'+'<label>Ek kategori (isteğe bağlı; ürün iki bölümde görünür)</label><select onchange="set(\''+P+'c2\',this.value)"><option value="">Yok</option>'+ca2+'</select>'
+ +F("Fiyat (₺)",P+"p",p.p,"number")+'<label><input type="checkbox" style="width:auto" '+(p.ask?"checked":"")+' onchange="set(\''+P+'ask\',this.checked,0)"> Fiyat yok: sitede "Fiyat için sorun" yazsın, ürün görünsün (fiyat 0 iken bu işaretli değilse ürün gizli kalır)</label>'+F("Eski fiyat (indirim için, yoksa 0)",P+"o",p.o,"number")
+ +'<label>Kampanya</label><select onchange="set(\''+P+'k\',this.value)">'+co+'</select>'
+ +'<label>Açıklama</label><textarea rows="2" oninput="set(\''+P+'d\',this.value)">'+esc(p.d)+'</textarea>'
+ +F("Tüm bedenler (virgülle: S,M,L,XL)",P+"sizes",p.sizes||"")
+ +'<div style="margin:6px 0">'+SZP.map(function(z){return '<button class="chip" onclick="setSz('+i+',\''+z[1]+'\')">'+z[0]+'</button>'}).join("")+'</div>'
+ +TA("Bu ürüne özel beden tablosu (isteğe bağlı; boşsa genel tablo kullanılır)",P+"chart",p.chart,4)+'<p><b>Renkler</b></p><p class="note">Aynı modelin her rengini ayrı ekle: renk adı, o rengin fotoğrafları ve o renkte bulunan bedenler. Tek renkli ürünlerde renk eklemeden ana fotoğrafı kullan.</p>'
+ +vh+'<p><button class="btn" onclick="addV('+i+')">+ Renk ekle</button> <button class="chip" onclick="applySz('+i+')">Bedenleri tüm renklere uygula</button></p>'
+ +'<label>Ana fotoğraf (renk eklemediysen)</label><input type="file" accept="image/*" onchange="upl('+i+',this)">'+(p.img?'<p><button class="chip" onclick="ST.prods['+i+'].img=\'\';mark();render()">Ana fotoğrafı kaldır</button></p>':'')
+ +'<label>Stok durumu</label><select onchange="set(\''+P+'st\',this.value===\'\'?undefined:this.value===\'1\',0)"><option value="">Bilinmiyor (gösterme)</option><option value="1"'+(p.st===true?" selected":"")+'>Stokta var</option><option value="0"'+(p.st===false?" selected":"")+'>Hepsi tükendi (müşteri "Gelince haber ver" görür)</option></select>'
+ +'<label><input type="checkbox" style="width:auto" '+(p.nw?"checked":"")+' onchange="set(\''+P+'nw\',this.checked,0)"> Yeni gelen (YENİ etiketi + Yeni Gelenler bölümü)</label>'
+ +'<label><input type="checkbox" style="width:auto" '+(p.bs?"checked":"")+' onchange="set(\''+P+'bs\',this.checked,0)"> En çok tercih edilen (ana sayfada göster)</label>'
+ +'<label><input type="checkbox" style="width:auto" '+(p.wk?"checked":"")+' onchange="set(\''+P+'wk\',this.checked,0)"> Haftanın ürünü (ana sayfada kaydırmalı bölüm + kapak fotoğrafı)</label>'
+ +'<p><button class="chip" onclick="dup('+i+')">Ürünü kopyala</button> <button class="chip" style="color:var(--bad)" onclick="if(confirm(\'Silinsin mi?\')){ST.prods.splice('+i+',1);sel=null;mark();render()}">Ürünü sil</button></p></div>'}
+var AN=[],ANs=null;
+function annSet(){ST.ann=AN.map(function(x){return x.trim()}).filter(Boolean).join("|");mark()}
+function annEd(){if(ANs!==ST){AN=(ST.ann||"").split("|").map(function(x){return x.trim()}).filter(Boolean);ANs=ST}
+ return '<p><b>Üst duyuru çubuğu</b> <span class="note">(koyu şerit; mesajlar sırayla kayar)</span></p>'+AN.map(function(t,i){return '<div style="display:flex;gap:6px;margin:6px 0"><input value="'+esc(t)+'" oninput="AN['+i+']=this.value;annSet()"><button class="chip" style="color:var(--bad);flex:none" onclick="AN.splice('+i+',1);annSet();render()" aria-label="Sil">✕</button></div>'}).join("")
+ +'<p><button class="chip" onclick="AN.push(\'\');render()">+ Mesaj ekle</button></p>'+F("Mesaj değişme süresi (saniye)","annSec",ST.annSec||4,"number")+'<p class="note">Hiç mesaj bırakmazsan çubuk gizlenir.</p>'}
+function TA(l,p,v,n){return '<label>'+l+'</label><textarea rows="'+(n||4)+'" oninput="set(\''+p+'\',this.value)">'+esc(v||"")+'</textarea>'}
+function uplIg(i,inp){var f=inp.files[0],sv=$("sv");if(!f)return;sv.textContent="Fotoğraf yükleniyor…";
+ shrinkTo(f).then(function(d){var path="images/ig-"+Date.now()+".jpg";return api(path,"PUT",{message:"Instagram kapağı",content:d.split(",")[1]}).then(function(){PREV[path]=d;ST.insta[i].img=path;sv.textContent="Kaydet";mark();render()})}).catch(function(e){alert("Fotoğraf yüklenemedi ("+(e.message||"hata")+")");sv.textContent="Kaydet"})}
+function igEd(){ST.insta=ST.insta||[];return '<p><b>Instagram bölümü</b> <span class="note">(en fazla 6; reels/gönderi kapağı + link)</span></p>'+ST.insta.map(function(x,i){var u=x.img?(PREV[x.img]||x.img):"";return '<div class="box" style="display:flex;gap:8px;align-items:center"><div class="th" style="background-image:url(\''+u+'\')">'+(x.img?"":"🎬")+'</div><div style="flex:1;min-width:0"><input type="file" accept="image/*" onchange="uplIg('+i+',this)"><input placeholder="Gönderi/reels linki" value="'+esc(x.l||"")+'" oninput="ST.insta['+i+'].l=this.value;mark()"></div><button class="chip" onclick="ST.insta.splice('+i+',1);mark();render()">✕</button></div>'}).join("")+'<p><button class="chip" onclick="ST.insta.push({img:\'\',l:\'\'});mark();render()">+ Kapak ekle</button></p>'}
+function advEd(){ST.pages=ST.pages||{};return '<p><b>Sipariş formu</b></p>'+F("Sipariş formu adresi (Google Apps Script URL; boşsa form çıkmaz)","orderUrl",ST.orderUrl||"")+'<p class="note">Kurulum: README.md → Sipariş formu.</p>'
+ +'<p><b>Beden tablosu (genel)</b></p>'+TA("Her satır bir beden, sütunlar ; ile ayrılır, ilk satır başlık (örn: Beden;Göğüs;Boy). Boşsa düğme çıkmaz.","chart",ST.chart,5)
+ +'<p><b>Sayfalar</b> <span class="note">(taslaktır; kendi koşullarına göre düzenle, boş bırakırsan link çıkmaz)</span></p>'+TA("İade ve değişim","pages.iade",ST.pages.iade,4)+TA("Gizlilik politikası","pages.gizlilik",ST.pages.gizlilik,5)+TA("Kullanım koşulları","pages.kosul",ST.pages.kosul,4)+igEd()}
+function body(){var h="";
+ if(tab==="urun"){h='<p><button class="btn" onclick="ST.prods.unshift({id:\'p\'+Date.now(),n:\'Yeni ürün\',c:\'Kadın\',p:0,o:0,k:\'\',e:\'👕\',g:[\'#e7e5e4\',\'#a8a29e\'],d:\'\',img:\'\'});sel=0;mark();render()">+ Yeni ürün</button></p>';
+  ST.prods.forEach(function(p,i){h+='<div class="box row"><div class="th" style="'+bg(p)+'">'+(pimg(p)?"":p.e)+'</div><div style="flex:1"><b>'+esc(p.n)+'</b><div class="note">'+p.p+' ₺ · '+p.c+'</div></div><button class="chip" onclick="sel=sel===\''+i+'\'?null:\''+i+'\';render()">'+(sel==i?"Kapat":"Düzenle")+'</button></div>'+(sel==i&&sel!==null?form(i):"")})}
+ if(tab==="kamp"){h='<p><button class="btn" onclick="ST.camps.push({id:\'c\'+Date.now(),n:\'Yeni kampanya\',t:\'Yeni\'});mark();render()">+ Yeni kampanya</button></p>';
+  ST.camps.forEach(function(c,i){h+='<div class="box">'+F("Kampanya adı","camps."+i+".n",c.n)+F("Rozet (örn. 100₺)","camps."+i+".t",c.t)+F("Açıklama","camps."+i+".d",c.d||"")+F("Başlangıç tarihi","camps."+i+".s",c.s||"","date")+F("Bitiş tarihi (geçince otomatik kalkar)","camps."+i+".e",c.e||"","date")+'<p><button class="chip" style="color:var(--bad)" onclick="if(confirm(\'Silinsin mi?\')){var id=ST.camps[\''+i+'\'].id;ST.camps.splice('+i+',1);ST.prods.forEach(function(p){if(p.k===id)p.k=\'\'});mark();render()}">Sil</button></p></div>'})}
+ if(tab==="ayar"){h='<div class="box">'+F("Mağaza adı","brand",ST.brand)+F("Instagram kullanıcı adı (@ olmadan)","ig",ST.ig)+F("Ana başlık","hTitle",ST.hTitle)+F("Ana başlık altı yazı","hText",ST.hText)+annEd()+F("Ücretsiz kargo sınırı (₺; 0 yazarsan gösterilmez)","freeShip",ST.freeShip||0,"number")+F("Telefon","phone",ST.phone||"")+F("Harita linki (boşsa adresten üretilir)","maps",ST.maps||"")+F("WhatsApp (905xxxxxxxxx)","wa",ST.wa||"")+F("Çalışma saatleri","hours",ST.hours||"")+F("Adres","addr",ST.addr||"")+F("Google Analytics ölçüm kimliği (G-XXXXXXX)","ga4",ST.ga4||"")+'<p class="note">İstatistikler (kaç kişi girdi, hangi ürüne tıklandı) <a href="https://analytics.google.com" target="_blank">analytics.google.com</a> üzerinden izlenir.</p></div><div class="box">'+advEd()+'</div><p><button class="chip" onclick="save(true)">Tüm ürün link sayfalarını yeniden oluştur</button></p><p><button class="chip" onclick="logout()">Çıkış yap</button></p>'}
+ return h}
+function render(){$("app").innerHTML='<div class="top"><h2>Yönetim</h2><div><span class="note" id="ds">'+(dirty?"Kaydedilmemiş değişiklik":"")+'</span> <button class="btn" id="sv" onclick="save()">Kaydet</button></div></div>'
+ +[["urun","Ürünler"],["kamp","Kampanyalar"],["ayar","Ayarlar"]].map(function(t){return '<button class="chip'+(tab===t[0]?" on":"")+'" onclick="tab=\''+t[0]+'\';sel=null;render()">'+t[1]+'</button>'}).join("")+'<a class="chip" href="./" target="_blank" style="text-decoration:none">Siteyi aç</a>'+body()}
+window.onbeforeunload=function(){return dirty?"Kaydedilmemiş değişiklik var":undefined};
+start();
+</script></body></html>
