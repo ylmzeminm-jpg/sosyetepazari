@@ -59,6 +59,21 @@
  ],
  "prods": [
   {
+   "id": "p1795882646776",
+   "n": "Yeni ürün",
+   "c": "Kadın",
+   "p": 0,
+   "o": 0,
+   "k": "",
+   "e": "👕",
+   "g": [
+    "#e7e5e4",
+    "#a8a29e"
+   ],
+   "d": "",
+   "img": "images/p1795882646776-1795882698173.jpg"
+  },
+  {
    "id": "pkemerli",
    "n": "Kemerli Fermuarlı Ceket",
    "c": "Dış Giyim",
