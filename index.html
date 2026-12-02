@@ -227,7 +227,11 @@ const wa=()=>String(ST.wa||"").replace(/\D/g,"");
 const wl=t=>wa()?"https://wa.me/"+wa()+"?text="+encodeURIComponent(t):"";
 const IGU=()=>"https://instagram.com/"+ST.ig;
 const WMSG="Merhaba, Sosyete Pazarı web sitesinde bir ürün gördüm. Ürün hakkında bilgi almak istiyorum.";
-const ev=(n,o)=>{try{window.gtag&&gtag("event",n,o)}catch(e){}};
+const EVM={select_item:"ürün",add_to_cart:"sepete ekle",select_promotion:"kampanya",add_to_wishlist:"favori",generate_lead:"whatsapp",share:"paylaş",begin_checkout:"sipariş başlat",purchase:"sipariş"};
+const DEV=(()=>{let d="x";try{d=localStorage.getItem("sp_dev");if(!d){d=Math.random().toString(36).slice(2,10);localStorage.setItem("sp_dev",d)}}catch(e){}return d})();
+function trk(n,o){if(!BK()||!EVM[n])return;const p=o&&o.item_name?ST.prods.find(x=>x.n===o.item_name):null;post({type:"event",e:EVM[n],id:p?p.id:"",name:(o&&o.item_name)||"",dev:DEV})}
+function visit(){if(!BK())return;try{const t=new Date().toISOString().slice(0,10);if(localStorage.getItem("sp_vd")===t)return;localStorage.setItem("sp_vd",t)}catch(e){}post({type:"event",e:"ziyaret",id:"",name:"",dev:DEV})}
+const ev=(n,o)=>{try{window.gtag&&gtag("event",n,o)}catch(e){}trk(n,o)};
 function ga(){if(!ST.ga4||window.gtag)return;const s=document.createElement("script");s.async=1;s.src="https://www.googletagmanager.com/gtag/js?id="+encodeURIComponent(ST.ga4);document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config",ST.ga4)}
 const opn=i=>{$(i).hidden=false;document.body.style.overflow="hidden"},cls=i=>{$(i).hidden=true;document.body.style.overflow=""};
 const go=i=>$(i).scrollIntoView({behavior:"smooth"});
@@ -338,7 +342,7 @@ const heart=(id,c)=>`<button class="fv ${c||""}${isFav(id)?" on":""}" data-f="${
 function fbadge(){const n=FAV.length+WISH.length,b=$("fbg");if(b){b.textContent=n;b.hidden=!n}}
 function toggleFav(id){const i=FAV.indexOf(id);if(i>=0)FAV.splice(i,1);else{FAV.push(id);ev("add_to_wishlist",{item_name:(ST.prods.find(x=>x.id===id)||{}).n});toast("♥ Favorilere eklendi")}saveL();
  document.querySelectorAll('[data-f="'+id+'"]').forEach(b=>{b.textContent=isFav(id)?"♥":"♡";b.classList.toggle("on",isFav(id))});fbadge();if(!$("lst").hidden&&$("lt").textContent==="Favorilerim")favPage()}
-function wishAdd(){const p=cur,k=[p.id,selC,selS].join("|");if(!WISH.some(w=>w.k===k)){WISH.push({k,id:p.id,c:selC,s:selS});saveL()}ev("add_to_wishlist",{item_name:p.n});if(ST.orderUrl&&CUST.t)post({type:"stok isteği",name:CUST.n||"",phone:CUST.t,note:"",items:`${p.n} ${selC||""} ${selS||""}`.trim(),total:0});toast("✓ İstek listenize eklendi. Açılan mesajı göndermeniz yeterli.");fbadge()}
+function wishAdd(){const p=cur,k=[p.id,selC,selS].join("|");if(!WISH.some(w=>w.k===k)){WISH.push({k,id:p.id,c:selC,s:selS});saveL()}ev("add_to_wishlist",{item_name:p.n});if(BK()&&CUST.t)post({type:"stok isteği",name:CUST.n||"",phone:CUST.t,note:"",items:`${p.n} ${selC||""} ${selS||""}`.trim(),total:0});toast("✓ İstek listenize eklendi. Açılan mesajı göndermeniz yeterli.");fbadge()}
 function wishDel(i){WISH.splice(i,1);saveL();fbadge();favPage()}
 const wishOk=(w,p)=>{if(p.st===false)return false;const V=VR(p);if(!V.length)return true;return(w.c?V.filter(y=>y.n===w.c):V).some(v=>!vOut(p,v)&&(!w.s||zOk(v,w.s)))};
 function favPage(){const V=FAV.map(id=>ST.prods.find(x=>x.id===id)).filter(p=>p&&(p.p>0||p.ask)),W=WISH.map((w,i)=>({w,i,p:ST.prods.find(x=>x.id===w.id)})).filter(x=>x.p);
@@ -352,7 +356,10 @@ function sim(p){const mine=ci(p),sc=q=>{const o=ci(q);let n=0;if(o.includes(mine
 /* ---- SAYFALAR, BEDEN TABLOSU, FİLTRE, SİPARİŞ FORMU ---- */
 const cdn=e=>{const n=Math.ceil((new Date(e+"T23:59:59")-new Date())/864e5);return n<=0?"Bugün son gün":n<=14?"Son "+n+" gün":"Son gün: "+e.split("-").reverse().join(".")};
 let LZ="",LCL="",CUST={};try{CUST=JSON.parse(localStorage.getItem("sp_cust")||"{}")}catch(e){}
-const post=b=>{try{return fetch(ST.orderUrl,{method:"POST",mode:"no-cors",body:JSON.stringify(b)})}catch(e){}};
+const BK=()=>(ST.sb&&ST.sb.url&&ST.sb.key)||ST.orderUrl;
+const post=b=>{try{const sb=ST.sb;if(sb&&sb.url&&sb.key){const ev_=b.type==="event",row=ev_?{e:b.e,product_id:b.id||"",name:b.name||"",dev:b.dev||""}:{type:b.type,name:b.name||"",phone:b.phone||"",note:b.note||"",items:b.items||"",total:b.total||0};
+ return fetch(sb.url.replace(/\/$/,"")+"/rest/v1/"+(ev_?"events":"orders"),{method:"POST",headers:Object.assign({apikey:sb.key,"Content-Type":"application/json",Prefer:"return=minimal"},sb.key.indexOf("sb_")===0?{}:{Authorization:"Bearer "+sb.key}),body:JSON.stringify(row)})}
+ if(ST.orderUrl)return fetch(ST.orderUrl,{method:"POST",mode:"no-cors",body:JSON.stringify(b)})}catch(e){}};
 function showPage(t,h){$("pt2").textContent=t;$("pb2").innerHTML=h;opn("pg2");$("pg2").querySelector(".pg").scrollTop=0}
 const POL={iade:"İade ve Değişim",gizlilik:"Gizlilik Politikası",kosul:"Kullanım Koşulları"};
 function showPol(k){const t=(ST.pages||{})[k];if(t)showPage(POL[k],t.split("\n").filter(Boolean).map(x=>`<p style="margin:0 0 12px">${esc(x)}</p>`).join(""))}
@@ -363,7 +370,7 @@ function filtSel(Z,C){const o=(a,v,cv,l)=>`<select class="chip" onchange="${v}=t
 async function sendOrder(){const n=$("cn").value.trim(),t=$("cp").value.replace(/\D/g,"");if(n.length<2||t.length<10){toast("Lütfen adınızı ve telefon numaranızı yazın");return}
  CUST={n,t};try{localStorage.setItem("sp_cust",JSON.stringify(CUST))}catch(e){}
  const it=cItems(),b={type:"sipariş",name:n,phone:t,note:CN,total:cSum(),items:it.map(x=>`${x.p.n}${x.i.c?" / "+x.i.c:""}${x.i.s?" / "+x.i.s:""} x${x.i.q} = ${x.p.p*x.i.q} TL`).join("\n")};
- try{await post(b);ev("purchase",{value:b.total});CART=[];saveC();cbadge();cls("cart");toast("✓ Siparişiniz gönderildi. Size en kısa sürede dönüş yapacağız.")}catch(e){toast("Gönderilemedi. Lütfen WhatsApp ile sipariş verin.")}}
+ try{const rs=await post(b);if(rs&&rs.type!=="opaque"&&!rs.ok)throw new Error("fail");ev("purchase",{value:b.total});CART=[];saveC();cbadge();cls("cart");toast("✓ Siparişiniz gönderildi. Size en kısa sürede dönüş yapacağız.")}catch(e){toast("Gönderilemedi. Lütfen WhatsApp ile sipariş verin.")}}
 /* ---- SEPET (sipariş talebi: WhatsApp / Instagram DM) ---- */
 let CART=[],CN="",tt;try{CART=JSON.parse(localStorage.getItem("sp_cart")||"[]")}catch(e){}
 const LS=s=>(s||"").split(",").map(x=>x.trim()).filter(Boolean);
@@ -387,7 +394,7 @@ function renderCart(){const it=cItems();
  $("cbody").innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">SEPETİM</h2><button class="chip" onclick="cls('cart')">Kapat</button></div>`+
  (it.length?it.map(x=>`<div class="ci"><div class="t" style="background:linear-gradient(135deg,${x.p.g[0]},${x.p.g[1]})">${(()=>{const m=((VR(x.p).find(v=>v.n===x.i.c)||{}).imgs||[])[0]||PI(x.p);return m?`<img alt="" src="${encodeURI(m)}">`:x.p.e})()}</div><div class="n"><b>${esc(x.p.n)}</b><small>${[x.i.s&&"Beden: "+esc(x.i.s),x.i.c&&"Renk: "+esc(x.i.c)].filter(Boolean).join(" · ")}</small><small>${tl(x.p.p)} × ${x.i.q} = <b style="display:inline">${tl(x.p.p*x.i.q)}</b></small></div><div class="q"><button onclick="qty(${x.ix},-1)" aria-label="Azalt">−</button><b>${x.i.q}</b><button onclick="qty(${x.ix},1)" aria-label="Artır">+</button></div></div>`).join("")+
  `<div class="ct"><span>Toplam</span><span>${tl(cSum())}</span></div>${ST.freeShip>0?(cSum()>=ST.freeShip?`<p class="ok">✓ Kargo bedava!</p>`:`<p class="mu" style="font-size:13px">${tl(ST.freeShip)} üzeri kargo bedava. Kargo bedava için <b>${tl(ST.freeShip-cSum())}</b> daha ekleyin.</p>`):""}<label class="mu" for="cnote">Notunuz (isim, teslimat tercihi vb. – isteğe bağlı)</label><textarea id="cnote" rows="2" oninput="CN=this.value;cLinks()">${esc(CN)}</textarea>
- ${ST.orderUrl?`<label class="mu" for="cn">Adınız Soyadınız</label><input id="cn" autocomplete="name" value="${esc(CUST.n||"")}"><label class="mu" for="cp">Telefon (05xx…)</label><input id="cp" inputmode="tel" autocomplete="tel" value="${esc(CUST.t||"")}"><button class="btn a" onclick="sendOrder()">SİPARİŞİ GÖNDER</button><p class="mu" style="font-size:12px">Siparişiniz mağazaya iletilir; stok ve fiyat teyidi için size dönüş yapılır.</p><p class="mu" style="text-align:center;margin:6px 0">veya mesajla sipariş verin</p>`:""}${wa()?`<a class="btn g" id="cwa" href="${wl(cmsg())}" target="_blank" rel="noopener" data-native onclick="ev('begin_checkout',{method:'whatsapp',value:cSum()})">WHATSAPP İLE SİPARİŞ VER</a>`:""}<a class="btn k" href="https://ig.me/m/${esc(ST.ig)}" target="_blank" rel="noopener" onclick="cCopy()">INSTAGRAM DM İLE SİPARİŞ VER</a><button class="btn o" onclick="sendCopy()">SİPARİŞ METNİNİ KOPYALA</button>
+ ${BK()?`<label class="mu" for="cn">Adınız Soyadınız</label><input id="cn" autocomplete="name" value="${esc(CUST.n||"")}"><label class="mu" for="cp">Telefon (05xx…)</label><input id="cp" inputmode="tel" autocomplete="tel" value="${esc(CUST.t||"")}"><button class="btn a" onclick="sendOrder()">SİPARİŞİ GÖNDER</button><p class="mu" style="font-size:12px">Siparişiniz mağazaya iletilir; stok ve fiyat teyidi için size dönüş yapılır.</p><p class="mu" style="text-align:center;margin:6px 0">veya mesajla sipariş verin</p>`:""}${wa()?`<a class="btn g" id="cwa" href="${wl(cmsg())}" target="_blank" rel="noopener" data-native onclick="ev('begin_checkout',{method:'whatsapp',value:cSum()})">WHATSAPP İLE SİPARİŞ VER</a>`:""}<a class="btn k" href="https://ig.me/m/${esc(ST.ig)}" target="_blank" rel="noopener" onclick="cCopy()">INSTAGRAM DM İLE SİPARİŞ VER</a><button class="btn o" onclick="sendCopy()">SİPARİŞ METNİNİ KOPYALA</button>
  <div id="cfb" hidden><p class="mu" id="cfm" style="margin-top:8px"></p><textarea id="cmsg" rows="6" readonly></textarea><a class="btn a" href="https://ig.me/m/${esc(ST.ig)}" target="_blank" rel="noopener">INSTAGRAM MESAJINI AÇ</a><a class="btn o" href="https://instagram.com/${esc(ST.ig)}" target="_blank" rel="noopener">PROFİLİ AÇ</a></div>
  <p class="mu" style="font-size:12px;margin-top:10px">Bu bir sipariş talebidir; ödeme sitede alınmaz. Stok ve fiyat mağaza tarafından mesajla teyit edilir.</p>${CCF?`<p style="margin-top:10px"><b>Sepet boşaltılsın mı?</b></p><button class="chip" style="color:var(--bad);margin-right:8px" onclick="clearCart()">Evet, boşalt</button><button class="chip" onclick="CCF=0;renderCart()">Vazgeç</button>`:`<button class="chip" style="margin-top:8px" onclick="CCF=1;renderCart()">Sepeti boşalt</button>`}`
  :'<p class="mu" style="margin:22px 0">Sepetiniz boş. Bir ürüne dokunup "Sepete ekle" diyebilirsiniz.</p>')}
@@ -427,5 +434,5 @@ setInterval(heroTick,4500);
 (function annLoop(){setTimeout(()=>{if(A.length>1){ai++;$("ann").textContent=A[ai%A.length]}annLoop()},(ST.annSec||4)*1000)})();
 render();
 cbadge();fbadge();deepLink();
-fetch("data/site.json?t="+Date.now()).then(r=>r.json()).then(j=>{ST=j;render();ga();cbadge();fbadge();deepLink()}).catch(()=>{});
+fetch("data/site.json?t="+Date.now()).then(r=>r.json()).then(j=>{ST=j;visit();render();ga();cbadge();fbadge();deepLink()}).catch(()=>{});
 </script></body></html>

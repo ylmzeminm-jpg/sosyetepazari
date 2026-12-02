@@ -94,3 +94,62 @@ Not: Sipariş gönderimi tarayıcıdan "gönderildi" sonucunu doğrulayamaz; ilk
 5. Alan adı: Pages projesi → Custom domains → Set up a custom domain. En kolayı alan adını Cloudflare'e eklemek (ücretsiz plan) ve alan adı sağlayıcında nameserver'ları Cloudflare'in verdiği ikisiyle değiştirmek.
 6. Yönetim: siteadin.com/admin.html (GitHub token ile). Yönetim sayfası ara işlemleri "[skip ci]" ile yapar; yalnızca son kayıt bir yayın başlatır, böylece ücretsiz plandaki aylık yayın hakkı (500) boşa harcanmaz.
 7. İlk girişte Ayarlar → "Tüm ürün link sayfalarını yeniden oluştur".
+
+## Yönetim sayfası hata kodları
+401: anahtar geçersiz/süresi dolmuş → yeni fine-grained anahtar (Contents: Read and write, sadece bu depo), Çıkış yap → tekrar gir. 403: yazma izni yok. 404: depo adı/dal (main) yanlış. 409/422: sayfayı yenile.
+
+## Sipariş + İSTATİSTİK için Apps Script (bu kod yukarıdaki eski kodun YERİNE geçer)
+Apps Script'te tüm kodu silip şunu yapıştır. "BURAYA-GIZLI-SIFRE" yerine kendi şifreni yaz (yönetim sayfasında aynısını gireceksin):
+
+var KEY="BURAYA-GIZLI-SIFRE";
+var TZ="Europe/Istanbul";
+function doPost(e){
+  var d=JSON.parse(e.postData.contents),ss=SpreadsheetApp.getActiveSpreadsheet();
+  if(d.type=="event"){
+    var sh=ss.getSheetByName("Olaylar")||ss.insertSheet("Olaylar");
+    sh.appendRow([Utilities.formatDate(new Date(),TZ,"yyyy-MM-dd"),d.e,d.id,d.name,d.dev]);
+    return ContentService.createTextOutput("ok");
+  }
+  var s2=ss.getSheetByName("Siparişler")||ss.insertSheet("Siparişler");
+  s2.appendRow([new Date(),d.type,d.name,d.phone,d.note,d.items,d.total]);
+  MailApp.sendEmail(Session.getEffectiveUser().getEmail(),"Yeni "+d.type+": "+d.name,JSON.stringify(d,null,2));
+  return ContentService.createTextOutput("ok");
+}
+function out(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);}
+function doGet(e){
+  if(!e.parameter||e.parameter.action!="stats"||e.parameter.key!=KEY)return out({error:"yetkisiz"});
+  var days=Number(e.parameter.days)||14,sh=SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Olaylar");
+  var from=Utilities.formatDate(new Date(Date.now()-(days-1)*86400000),TZ,"yyyy-MM-dd");
+  var dv={},P={},list=[];
+  for(var i=0;i<days;i++){list.push(Utilities.formatDate(new Date(Date.now()-(days-1-i)*86400000),TZ,"yyyy-MM-dd"));}
+  if(sh&&sh.getLastRow()>1){
+    var last=sh.getLastRow(),n=Math.min(last-1,30000),rows=sh.getRange(last-n+1,1,n,5).getValues();
+    rows.forEach(function(r){
+      var day=r[0] instanceof Date?Utilities.formatDate(r[0],TZ,"yyyy-MM-dd"):String(r[0]);
+      if(day<from)return;
+      if(r[1]=="ziyaret"){(dv[day]=dv[day]||{})[r[4]]=1;return;}
+      if(!r[3])return;
+      var p=P[r[3]]=P[r[3]]||{id:r[2],name:r[3],click:0,cart:0,fav:0,wa:0};
+      if(r[1]=="ürün")p.click++;else if(r[1]=="sepete ekle")p.cart++;else if(r[1]=="favori")p.fav++;else if(r[1]=="whatsapp")p.wa++;
+    });
+  }
+  var prods=Object.keys(P).map(function(k){return P[k];}).sort(function(a,b){return b.click-a.click;}).slice(0,25);
+  return out({days:list.map(function(d){return {d:d,v:Object.keys(dv[d]||{}).length};}),prods:prods});
+}
+
+Dağıt → Dağıtımları yönet → (kalem) → Sürüm: "Yeni sürüm" → Dağıt. (Yeni kurulumdaysan Dağıt → Yeni dağıtım → Web uygulaması → Çalıştıran: Ben, Erişim: Herkes.)
+Sonra Yönetim → Ayarlar → "Sipariş formu adresi"ne web uygulaması URL'sini yapıştır → Kaydet → İstatistik sekmesi → şifre → "İstatistikleri getir".
+Sayılanlar: günlük giren kişi (cihaz başına günde 1), ürün tıklaması, sepete ekleme, favori, WhatsApp. Veriler Google E-Tablonda "Olaylar" sayfasında durur. Not: ürün adı değişirse eski ad ayrı satır görünür.
+
+## SUPABASE KURULUMU (yönetim girişi + istatistik + siparişler)
+Ürünler ve fotoğraflar yine GitHub'da kalır; Supabase sadece giriş, istatistik, sipariş ve "gelince haber ver" istekleri içindir.
+1. supabase.com → ücretsiz hesap → New project (bölge: Frankfurt / eu-central). Proje şifresini kaydet.
+2. Authentication → Users → Add user → Create new user: kendi e-postan + şifren (Auto confirm işaretli). Authentication ayarlarında "Allow new users to sign up" (yeni kayıtlara izin ver) seçeneğini KAPAT.
+3. SQL Editor → New query → supabase-kurulum.sql dosyasının içeriğini yapıştır → ADMIN@EPOSTA.COM yerine 2. adımdaki e-postanı yaz → Run.
+4. Settings → API: "Project URL" ve "anon / publishable" anahtarını kopyala. (service_role anahtarını ASLA kullanma/paylaşma.)
+5. Yeni index.html ve admin.html'i GitHub'a yükle (Cloudflare 1 dk içinde yayınlar).
+6. İLK KEZ: admin.html → "GitHub anahtarıyla giriş" → depo + GitHub anahtarı → Ayarlar → Supabase adresi + anon anahtarı → Kaydet. (Ayrıca ürün linkleri için "Tüm ürün link sayfalarını yeniden oluştur".)
+7. Çıkış yap → admin.html artık e-posta + şifre sorar. İlk girişte GitHub deposu + anahtarı bir kez sorar ve Supabase'de SADECE sana özel saklar (güvenlik kuralıyla başka kimse okuyamaz). GitHub anahtarının süresi dolunca Ayarlar → "GitHub anahtarını güncelle".
+8. İstatistik ve Siparişler sekmeleri e-posta ile girince görünür.
+Notlar: Ücretsiz Supabase projesi 1 hafta işlem görmezse duraklatılabilir; bu durumda site çalışmaya devam eder (ürünler GitHub'dan gelir) ama o süre istatistik/sipariş kaydedilmez, yönetim girişi de çalışmaz. Supabase panelinden "Restore/Resume" ile açarsın. Düzenli ziyaretçi varsa genelde sorun olmaz; ticari kullanımda Pro plan düşün.
+Eski Google Apps Script sipariş/istatistik yöntemi Supabase ayarlanmadıysa yedek olarak çalışmaya devam eder.
