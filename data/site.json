@@ -517,5 +517,9 @@
   "iade": "İade ve değişim koşulları ürüne ve satın alma şekline göre değişebilir.\nDeğişim veya iade talebiniz için ürünü aldıktan sonra en kısa sürede WhatsApp ya da Instagram üzerinden bize yazın, size yol gösterelim.",
   "gizlilik": "Sepetiniz, favorileriniz ve istek listeniz yalnızca kendi cihazınızda saklanır.\nSipariş formunu kullanırsanız adınız ve telefon numaranız yalnızca siparişinizi yanıtlamak için mağazaya iletilir; üçüncü kişilerle paylaşılmaz.\nWhatsApp veya Instagram üzerinden yazdığınızda paylaştığınız bilgiler ilgili platformların kurallarına tabidir.\nSite, ziyaret istatistikleri için Google Analytics kullanabilir.",
   "kosul": "Bu sitedeki bilgiler bilgilendirme amaçlıdır. Fiyat ve stok durumu mağaza tarafından mesajla teyit edilir.\nSiparişler talep olarak iletilir; ödeme ve teslimat koşulları mağaza ile görüşülerek netleştirilir."
+ },
+ "sb": {
+  "url": "https://upuqyndytaaocuroyyap.supabase.co/rest/v1/",
+  "key": "sb_publishable_GKG1LswMnfuIFUGw3U29_Q_jTxHyo2x"
  }
 }
