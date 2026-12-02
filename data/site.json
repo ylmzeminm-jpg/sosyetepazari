@@ -520,7 +520,7 @@
   "kosul": "Bu sitedeki bilgiler bilgilendirme amaçlıdır. Fiyat ve stok durumu mağaza tarafından mesajla teyit edilir.\nSiparişler talep olarak iletilir; ödeme ve teslimat koşulları mağaza ile görüşülerek netleştirilir."
  },
  "sb": {
-  "url": "https://upuqyndytaaocuroyyap.supabase.co/rest/v1/",
+  "url": "https://upuqyndytaaocuroyyap.supabase.co",
   "key": "sb_publishable_GKG1LswMnfuIFUGw3U29_Q_jTxHyo2x"
  }
 }
