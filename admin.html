@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Yönetim</title>
+<link rel="manifest" href="admin-manifest.json"><meta name="theme-color" content="#a16207"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Yönetim"><link rel="apple-touch-icon" href="icons/admin-180.png"><link rel="icon" href="icons/admin-192.png">
 <style>
 :root{--bg:#fffdf9;--card:#fff;--tx:#1d1a17;--mu:#7a7168;--ac:#a16207;--ln:#e8e1d8;--bad:#b91c1c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,sans-serif}
@@ -147,5 +148,6 @@ function body(){if(tab==="stat")return statH();if(tab==="sip")return sipH();var 
 function render(){$("app").innerHTML='<div class="top"><h2>Yönetim</h2><div><span class="note" id="ds">'+(dirty?"Kaydedilmemiş değişiklik":"")+'</span> <button class="btn" id="sv" onclick="save()">Kaydet</button></div></div>'
  +[["urun","Ürünler"],["kamp","Kampanyalar"],["stat","İstatistik"],["ayar","Ayarlar"]].concat(SB&&SES?[["sip","Siparişler"]]:[]).map(function(t){return '<button class="chip'+(tab===t[0]?" on":"")+'" onclick="tab=\''+t[0]+'\';sel=null;render()">'+t[1]+'</button>'}).join("")+'<a class="chip" href="./" target="_blank" style="text-decoration:none">Siteyi aç</a>'+body()}
 window.onbeforeunload=function(){return dirty?"Kaydedilmemiş değişiklik var":undefined};
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(function(){});
 start();
 </script></body></html>
