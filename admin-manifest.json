@@ -1,0 +1,26 @@
+{
+ "name": "Sosyete Pazarı Yönetim",
+ "short_name": "Yönetim",
+ "description": "Sosyete Pazarı mağaza yönetim paneli",
+ "start_url": "./admin.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#fffdf9",
+ "theme_color": "#a16207",
+ "lang": "tr",
+ "icons": [
+  {
+   "src": "icons/admin-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "icons/admin-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}
