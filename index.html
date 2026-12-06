@@ -358,7 +358,7 @@ const cdn=e=>{const n=Math.ceil((new Date(e+"T23:59:59")-new Date())/864e5);retu
 let LZ="",LCL="",CUST={};try{CUST=JSON.parse(localStorage.getItem("sp_cust")||"{}")}catch(e){}
 const BK=()=>(ST.sb&&ST.sb.url&&ST.sb.key)||ST.orderUrl;
 const post=b=>{try{const sb=ST.sb;if(sb&&sb.url&&sb.key){const ev_=b.type==="event",row=ev_?{e:b.e,product_id:b.id||"",name:b.name||"",dev:b.dev||""}:{type:b.type,name:b.name||"",phone:b.phone||"",note:b.note||"",items:b.items||"",total:b.total||0};
- return fetch(sb.url.replace(/\/$/,"")+"/rest/v1/"+(ev_?"events":"orders"),{method:"POST",headers:Object.assign({apikey:sb.key,"Content-Type":"application/json",Prefer:"return=minimal"},sb.key.indexOf("sb_")===0?{}:{Authorization:"Bearer "+sb.key}),body:JSON.stringify(row)})}
+ return fetch(sb.url.replace(/\/rest\/v1\/?$/,"").replace(/\/$/,"")+"/rest/v1/"+(ev_?"events":"orders"),{method:"POST",headers:Object.assign({apikey:sb.key,"Content-Type":"application/json",Prefer:"return=minimal"},sb.key.indexOf("sb_")===0?{}:{Authorization:"Bearer "+sb.key}),body:JSON.stringify(row)})}
  if(ST.orderUrl)return fetch(ST.orderUrl,{method:"POST",mode:"no-cors",body:JSON.stringify(b)})}catch(e){}};
 function showPage(t,h){$("pt2").textContent=t;$("pb2").innerHTML=h;opn("pg2");$("pg2").querySelector(".pg").scrollTop=0}
 const POL={iade:"İade ve Değişim",gizlilik:"Gizlilik Politikası",kosul:"Kullanım Koşulları"};
