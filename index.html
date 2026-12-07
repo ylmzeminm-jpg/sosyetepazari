@@ -168,6 +168,12 @@ header .ic{width:40px}
  .pph{grid-column:1/-1}.ppg{grid-column:1;grid-row:2}.ppd{grid-column:1;grid-row:3}.ppb{grid-column:2;grid-row:2/4}.ppf{grid-column:1/-1}
  .ppg>div{max-height:78vh}
 }
+.cs{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;z-index:1}
+.cs::-webkit-scrollbar{display:none}
+.cs>div{flex:0 0 100%;position:relative;overflow:hidden;scroll-snap-align:center}
+.cd{position:absolute;bottom:7px;left:0;right:0;display:flex;justify-content:center;gap:4px;z-index:3;pointer-events:none}
+.cd i{width:6px;height:6px;border-radius:50%;background:rgba(0,0,0,.28)}
+.cd i.on{background:#fff;width:14px;border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
 .cl{position:absolute;top:8px;right:8px;z-index:2;width:42px;height:42px;border-radius:50%;background:#fff;font-size:20px}
 .sk{color:var(--rd);font-weight:700}.ok{color:#16a34a;font-weight:700}
 @media(min-width:768px){.grid{grid-template-columns:repeat(3,1fr)}.cats{grid-template-columns:repeat(3,1fr)}.camps{flex-direction:row}.camp{flex:1}}
@@ -235,8 +241,14 @@ const ev=(n,o)=>{try{window.gtag&&gtag("event",n,o)}catch(e){}trk(n,o)};
 function ga(){if(!ST.ga4||window.gtag)return;const s=document.createElement("script");s.async=1;s.src="https://www.googletagmanager.com/gtag/js?id="+encodeURIComponent(ST.ga4);document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config",ST.ga4)}
 const opn=i=>{$(i).hidden=false;document.body.style.overflow="hidden"},cls=i=>{$(i).hidden=true;document.body.style.overflow=""};
 const go=i=>$(i).scrollIntoView({behavior:"smooth"});
+function cimgs(p){const a=[];[p.img,...VR(p).flatMap(v=>v.imgs||[])].forEach(m=>{if(m&&!a.includes(m))a.push(m)});return a.slice(0,6)}
+function cardImgs(p){const l=cimgs(p);
+ if(!l.length)return `<span style="background:linear-gradient(135deg,${p.g[0]},${p.g[1]});position:absolute;inset:0;display:grid;place-items:center">${p.e}</span>`;
+ if(l.length===1)return `<i class="bgb" style="background-image:url(${encodeURI(l[0])})"></i><img loading="lazy" decoding="async" alt="${esc(p.n)}" src="${encodeURI(l[0])}">`;
+ return `<div class="cs" onscroll="cdot(this)">${l.map((m,k)=>`<div><i class="bgb" style="background-image:url(${encodeURI(m)})"></i><img ${k?'loading="lazy" ':""}decoding="async" alt="${esc(p.n)} ${k+1}" src="${encodeURI(m)}"></div>`).join("")}</div><div class="cd">${l.map((m,k)=>`<i class="${k?"":"on"}"></i>`).join("")}</div>`}
+function cdot(e){const i=Math.round(e.scrollLeft/e.clientWidth),d=e.nextElementSibling;if(d)[...d.children].forEach((x,k)=>x.classList.toggle("on",k===i))}
 function card(p){const o=off(p);
- return `<article class="pc" tabindex="0" onclick="openP('${p.id}')" onkeydown="if(event.key==='Enter')openP('${p.id}')"><div class="im">${PI(p)?`<i class="bgb" style="background-image:url(${encodeURI(PI(p))})"></i><img loading="lazy" decoding="async" alt="${esc(p.n)}" src="${encodeURI(PI(p))}">`:`<span style="background:linear-gradient(135deg,${p.g[0]},${p.g[1]});position:absolute;inset:0;display:grid;place-items:center">${p.e}</span>`}${o?`<i class="bd rd">-%${o}</i>`:""}${p.nw?'<i class="bd nw">YENİ</i>':""}${pOut(p)?'<i class="bd so">Tükendi</i>':""}${heart(p.id)}</div><div class="in"><h3>${esc(p.n)}</h3><div class="pr"><b>${PR(p)}</b>${o?`<s>${tl(p.o)}</s>`:""}</div>${SZ(p).length?`<small>Beden: ${esc(SZ(p).join(", "))}</small>`:""}${VR(p).length?`<small>${VR(p).length} renk</small>`:""}</div></article>`}
+ return `<article class="pc" tabindex="0" onclick="openP('${p.id}')" onkeydown="if(event.key==='Enter')openP('${p.id}')"><div class="im">${cardImgs(p)}${o?`<i class="bd rd">-%${o}</i>`:""}${p.nw?'<i class="bd nw">YENİ</i>':""}${pOut(p)?'<i class="bd so">Tükendi</i>':""}${heart(p.id)}</div><div class="in"><h3>${esc(p.n)}</h3><div class="pr"><b>${PR(p)}</b>${o?`<s>${tl(p.o)}</s>`:""}</div>${SZ(p).length?`<small>Beden: ${esc(SZ(p).join(", "))}</small>`:""}${VR(p).length?`<small>${VR(p).length} renk</small>`:""}</div></article>`}
 let hsI=0;
 function heroSlides(){const h=ST.hero||{};if(h.slides&&h.slides.length)return h.slides.map(x=>x.img);const V=vis().filter(p=>PI(p));return[...V.filter(p=>p.wk),...V.filter(p=>!p.wk)].slice(0,5).map(PI)}
 function drawHero(){const l=heroSlides(),s=$("hs");s.innerHTML=l.map(m=>`<div style="background-image:url(${encodeURI(m)})"></div>`).join("");
